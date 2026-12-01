@@ -44,7 +44,7 @@
         @keyframes s77pulse { 70%{box-shadow:0 0 0 8px rgba(217,119,87,0)} 100%{box-shadow:0 0 0 0 rgba(217,119,87,0)} }
 
         /* Comparador */
-        .cmp { position:relative; width:100%; aspect-ratio:16/10; overflow:hidden; background:var(--s1); border:1px solid var(--line); border-radius:4px; user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:ew-resize; --pos:50%; }
+        .cmp { position:relative; width:100%; aspect-ratio:1792/2378; margin:0 auto; overflow:hidden; background:var(--s1); border:1px solid var(--line); border-radius:4px; user-select:none; -webkit-user-select:none; touch-action:pan-y; cursor:ew-resize; --pos:50%; }
         .cmp img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none; }
         .cmp .cmp-before { clip-path:inset(0 calc(100% - var(--pos)) 0 0); }
         .cmp-tag { position:absolute; bottom:1rem; font-size:.62rem; padding:.45rem .7rem; background:rgba(13,14,16,.78); backdrop-filter:blur(6px); border:1px solid var(--line); color:var(--tx); border-radius:2px; z-index:3; }
@@ -86,8 +86,17 @@
         .sur77 footer { background:var(--s1); color:var(--tx2); border-top:1px solid var(--line); }
         .sur77 footer a { color:var(--tx2); }
 
+
+        /* Escritorio / laptop: título a la izquierda, comparador a la derecha */
+        @media (min-width:1000px) {
+            .s77-hero { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(2rem,5vw,5rem); align-items:center; min-height:calc(100vh - var(--nav-h)); padding:1.5rem 0; }
+            .s77-head { padding:0; }
+            .s77-headrow { flex-direction:column; align-items:flex-start; border-bottom:0; padding-bottom:0; gap:1.8rem; }
+            .s77-head h1 { font-size:clamp(3.4rem,6.5vw,6rem); }
+            .s77-stage { width:calc((100vh - var(--nav-h) - 130px) * .753); min-width:340px; max-width:620px; }
+        }
         @media (max-width:900px) { .s77-grid { grid-template-columns:1fr; } .s77-card figure { aspect-ratio:4/3; } }
-        @media (max-width:600px) { .cmp { aspect-ratio:4/5; } .s77-headrow { align-items:flex-start; } .cmp-tag { font-size:.55rem; } }
+        @media (max-width:600px) { .s77-headrow { align-items:flex-start; } .cmp-tag { font-size:.52rem; max-width:46%; line-height:1.4; } }
         @media (prefers-reduced-motion:reduce) { * { animation:none!important; transition:none!important; } }
     </style>
     <script src="../js/main.js?v=23" defer></script>
@@ -113,8 +122,9 @@
         </nav>
     </header>
     <main class="s77">
+        <div class="wrap s77-hero">
         <header class="s77-head">
-            <div class="wrap">
+            <div>
                 <p class="s77-eyebrow mono">PROYECTO · OBRA EN CURSO</p>
                 <div class="s77-headrow">
                     <h1>Casa Sur 77</h1>
@@ -123,7 +133,7 @@
             </div>
         </header>
 
-        <section class="wrap" aria-label="Comparador antes y después">
+        <section class="s77-stage" aria-label="Comparador antes y después">
             <div class="cmp" id="cmp">
                 <img class="cmp-after" src="../assets/images/sur77-despues.jpg" alt="Avance de fachada frontal de Casa Sur 77 con celosía de barro rojo y portones negros" draggable="false">
                 <img class="cmp-before" src="../assets/images/sur77-antes.jpg" alt="Fachada original de Casa Sur 77 con aplanado ocre y portón metálico" draggable="false">
@@ -137,6 +147,7 @@
             </div>
             <p class="s77-cap mono">Evolución de envolvente frontal · Del muro previo a la geometría limpia y celosía de barro.</p>
         </section>
+        </div>
 
         <section class="s77-memoria">
             <div class="wrap">
