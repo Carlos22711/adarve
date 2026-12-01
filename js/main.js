@@ -60,7 +60,6 @@ if (/^https?:$/.test(location.protocol) && /\.html$/.test(location.pathname)) {
     const slides = Array.from(document.querySelectorAll('.intro-slide'));
     const caption = document.getElementById('introCaption');
     if (slides.length > 1) {
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const INTERVAL = 3000;   // milisegundos entre fotos (3000 = 3 s, 2000 = 2 s)
         let current = 0, timer = null;
 
@@ -92,7 +91,7 @@ if (/^https?:$/.test(location.protocol) && /\.html$/.test(location.pathname)) {
             load((i + 1) % slides.length);   // precarga la siguiente
         };
 
-        const start = () => { if (!timer && !reduceMotion) timer = setInterval(next, INTERVAL); };
+        const start = () => { if (!timer) timer = setInterval(next, INTERVAL); };   // avanza solo aunque el sistema tenga animaciones reducidas (es un fundido suave)
         const stop = () => { clearInterval(timer); timer = null; };
 
         window.addEventListener('load', () => { load(1); start(); });
@@ -354,10 +353,9 @@ if (/^https?:$/.test(location.protocol) && /\.html$/.test(location.pathname)) {
             cur = (n + slides.length) % slides.length;
             slides[cur].classList.add('is-active'); dots[cur].classList.add('is-active');
         };
-        const start = () => { if (!prefersReduced && !timer) timer = setInterval(() => go(cur + 1), 4000); };
+        const start = () => { if (!timer) timer = setInterval(() => go(cur + 1), 4000); };
         const stop = () => { clearInterval(timer); timer = null; };
         dots.forEach((d, n) => d.addEventListener('click', () => { go(n); stop(); start(); }));
-        root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start);
         root.addEventListener('focusin', stop); root.addEventListener('focusout', start);
         start();
     });
