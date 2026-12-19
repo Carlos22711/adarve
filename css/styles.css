@@ -1,15 +1,15 @@
 :root {
     /* Tema oscuro "Bitácora Técnica": negro, naranja de marca y blanco */
     --blanco: #FFFFFF;
-    --fondo: #0d0e10;
-    --superficie: #15171a;
-    --superficie-2: #1c1f24;
-    --texto: #f3f4f6;
-    --texto-suave: #c9ccd1;
-    --texto-2: #9ca3af;
+    --fondo: #212121;
+    --superficie: #2a2a2a;
+    --superficie-2: #303030;
+    --texto: #f5f5f5;
+    --texto-suave: #d0d0d0;
+    --texto-2: #a8a8a8;
     --acento: #FF4100;
-    --gris-claro: #262a30;
-    --nav-bg: #0a0b0d;
+    --gris-claro: #3a3a3a;
+    --nav-bg: #212121;
     --nav-h: 72px;
     --font-main: 'Inter', 'Helvetica Neue', Arial, sans-serif;
     --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
@@ -127,7 +127,7 @@ img { max-width: 100%; }
     bottom: 1.5rem;
     left: 1.5rem;
     right: 1.5rem;
-    background: rgba(13, 14, 16, 0.84);
+    background: rgba(33, 33, 33, 0.84);
     -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     padding: 1.5rem 2rem;
     border-left: 4px solid var(--acento);
@@ -362,7 +362,7 @@ body.home .navbar:not(.scrolled):not(.menu-open) .logo { opacity: 0; pointer-eve
     font-size: 1rem;           /* 16px evita el zoom automático en iPhone */
     color: var(--texto);
     background: var(--superficie);
-    border: 1px solid #3a3f47;
+    border: 1px solid #4a4a4a;
     border-radius: 0;
     padding: 0.85rem 1rem;
     min-height: 48px;
@@ -370,7 +370,7 @@ body.home .navbar:not(.scrolled):not(.menu-open) .logo { opacity: 0; pointer-eve
     -webkit-appearance: none;
 }
 .field select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f3f4f6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f5f5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     background-size: 20px;
@@ -503,7 +503,7 @@ fieldset.field legend { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.
 .cover-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; margin: 0; max-height: none; }
 .cover-dots { display: flex; justify-content: center; gap: 0.2rem; margin-top: 0.5rem; }
 .cover-dot { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
-.cover-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 3px; margin: -1.5px 0 0 -11px; background: #3a3f47; transition: background 0.3s; }
+.cover-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 3px; margin: -1.5px 0 0 -11px; background: #4a4a4a; transition: background 0.3s; }
 .cover-dot.is-active::after { background: var(--acento); }
 .cover-dot:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 
@@ -737,11 +737,11 @@ body.modal-open { overflow: hidden; }
 
 /* Formularios */
 .field label, fieldset.field legend { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--texto-suave); }
-.field input::placeholder, .field textarea::placeholder { color: #6b7280; }
+.field input::placeholder, .field textarea::placeholder { color: #8a8a8a; }
 .field input:focus, .field select:focus, .field textarea:focus { background: var(--superficie-2); }
 
 /* Barra de desplazamiento discreta */
-html { scrollbar-color: #3a3f47 var(--fondo); }
+html { scrollbar-color: #4a4a4a var(--fondo); }
 
 /* Detalles: números de pasos y filas con acento al pasar el cursor */
 .process li { border-top-color: var(--gris-claro); }
