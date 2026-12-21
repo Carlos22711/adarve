@@ -61,10 +61,10 @@
 }
     </script>
     <!-- /SEO -->
-    <link rel="stylesheet" href="css/styles.css?v=26">
+    <link rel="stylesheet" href="css/styles.css?v=40">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
-    <script src="js/main.js?v=24" defer></script>
+    <script src="js/main.js?v=40" defer></script>
 </head>
 <body class="home">
     <header class="navbar">
@@ -88,32 +88,48 @@
     </header>
 
             <main>
-        <section class="intro" id="inicio" aria-label="Portada">
+        <!-- PLANO INMERSIVO: 4 fotos de Casa Sur 77 que avanzan con el scroll.
+             Los cuadros están en assets/seq/h (computadora) y assets/seq/v (celular): f-001.webp ... f-088.webp -->
+        <div class="intro-wrap" id="inicio">
+        <section class="intro" aria-label="Portada: Casa Sur 77, obra en curso" data-frames="88" data-fronts="0.22:0.38:derecha;0.50:0.64:sube;0.76:0.90:baja" data-seq-h="assets/seq/h/f-{n}.webp" data-seq-v="assets/seq/v/f-{n}.webp">
             <h1 class="visually-hidden">Adarve Arquitectura, despacho de arquitectura en la Ciudad de México</h1>
             <div class="intro-slides">
-            <!-- Portada: solo fotos de OBRA (sin renders). Para agregar una foto, copia una línea intro-slide. -->
-            <div class="intro-slide is-active" data-project="Remodelación Estética Sagitarios"><img src="assets/images/sagitarios-1.jpg" alt="Interior de la Estética Sagitarios con lámparas lineales luminosas, plantas colgantes y piso de mármol" fetchpriority="high"></div>
-            <div class="intro-slide" data-project="Remodelación Estética Sagitarios" aria-hidden="true"><img data-src="assets/images/sagitarios-2.jpg" alt="Celosía curva de madera con patrón geométrico en la Estética Sagitarios"></div>
-            <div class="intro-slide" data-project="Casa Sur 77" aria-hidden="true"><img data-src="assets/images/sur77-despues.jpg" alt="Casa Sur 77 de Adarve Arquitectura, vista 1"></div>
-            <div class="intro-slide" data-project="Casa Sur 77" aria-hidden="true"><img data-src="assets/images/sur77-detalle-1.jpg" alt="Casa Sur 77 de Adarve Arquitectura, vista 2"></div>
-            <div class="intro-slide" data-project="Casa Sur 77" aria-hidden="true"><img data-src="assets/images/sur77-detalle-2.jpg" alt="Casa Sur 77 de Adarve Arquitectura, vista 3"></div>
-            <div class="intro-slide" data-project="Casa Sur 77" aria-hidden="true"><img data-src="assets/images/sur77-detalle-3.jpg" alt="Casa Sur 77 de Adarve Arquitectura, vista 4"></div>
-            <div class="intro-slide" data-project="Bitácora de obra" aria-hidden="true"><img data-src="assets/images/obra-xsg1-despues.jpg" alt="Bitácora de obra de Adarve Arquitectura, vista 1"></div>
-            <div class="intro-slide" data-project="Bitácora de obra" aria-hidden="true"><img data-src="assets/images/obra-xsg2-despues.jpg" alt="Bitácora de obra de Adarve Arquitectura, vista 2"></div>
-            <div class="intro-slide" data-project="Bitácora de obra" aria-hidden="true"><img data-src="assets/images/obra-escaleras-1.jpg" alt="Bitácora de obra de Adarve Arquitectura, vista 3"></div>
-            <div class="intro-slide" data-project="Bitácora de obra" aria-hidden="true"><img data-src="assets/images/obra-casa-superior-1.jpg" alt="Bitácora de obra de Adarve Arquitectura, vista 4"></div>
+                <picture>
+                    <source media="(max-aspect-ratio: 1/1)" srcset="assets/seq/v/f-001.webp">
+                    <img class="intro-poster" src="assets/seq/h/f-001.webp" alt="Vano interior de la Casa Sur 77 con barandal metálico de trazo geométrico y luz natural" fetchpriority="high">
+                </picture>
+                <canvas class="intro-canvas" aria-hidden="true"></canvas>
             </div>
             <div class="intro-shade"></div>
+            <div class="intro-dim"></div>
+            <img class="intro-mark" src="assets/images/favicon-192.png" alt="" aria-hidden="true" width="64" height="64">
             <div class="intro-content">
                 <img class="intro-logo" src="assets/images/logo.png?v=14" alt="Adarve Arquitectura">
             </div>
+            <div class="intro-scene" data-in="0.04" data-out="0.21">
+                <p class="scene-kicker">01 · Trazo y sombra</p>
+                <p class="scene-title">Herrería que dibuja la luz.</p>
+            </div>
+            <div class="intro-scene" data-in="0.40" data-out="0.57">
+                <p class="scene-kicker">02 · Tierra cocida</p>
+                <p class="scene-title">Barro que tamiza el día.</p>
+            </div>
+            <div class="intro-scene" data-in="0.68" data-out="0.82">
+                <p class="scene-kicker">03 · Luz</p>
+                <p class="scene-title">Calidez, madera y luz.</p>
+            </div>
+            <div class="intro-scene" data-in="0.87" data-out="0.99">
+                <p class="scene-kicker">04 · Obra en curso</p>
+                <p class="scene-title">Un espacio que está naciendo.</p>
+            </div>
             <div class="intro-bottom">
-                <p class="intro-caption" id="introCaption">Remodelación Estética Sagitarios</p>
+                <p class="intro-caption">Casa Sur 77 · Obra en curso</p>
                 <a class="intro-arrow" href="#nosotros" aria-label="Ir a Nosotros">
                     <svg viewBox="0 0 24 40" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v34M4 28l8 8 8-8"/></svg>
                 </a>
             </div>
         </section>
+        </div>
 
         <section class="about" id="nosotros">
             <div class="about-inner">
