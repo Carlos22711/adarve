@@ -320,6 +320,29 @@ body.home .navbar:not(.scrolled):not(.menu-open) .logo { opacity: 0; pointer-eve
 .intro-arrow svg { width: 24px; height: 40px; }
 .intro-arrow:hover, .intro-arrow:focus-visible { color: var(--acento); outline: none; }
 
+/* ---------- PLANO INMERSIVO (inicio): secuencia de imágenes controlada por el scroll ---------- */
+.intro-wrap { position: relative; height: 100vh; height: 100svh; min-height: 520px; }
+.intro-wrap.is-immersive { height: calc(100svh * 4.6); }                     /* largo del recorrido */
+.intro-wrap.is-immersive .intro { position: sticky; top: 0; }                /* la portada se queda fija mientras haces scroll */
+.intro-slides { position: absolute; inset: 0; }
+.intro-poster, .intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-poster { object-fit: cover; }
+.intro-canvas { opacity: 0; transition: opacity 0.4s ease; }
+.intro-canvas.is-on { opacity: 1; }
+.intro-dim { position: absolute; inset: 0; background: #000; opacity: 0.42; pointer-events: none; }
+.intro-scene { position: absolute; inset: 0; padding: 0 7%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; pointer-events: none; }
+.scene-kicker { margin-bottom: 1.6rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 5px; text-transform: uppercase; color: var(--acento); opacity: 0; text-shadow: 0 1px 14px rgba(0,0,0,0.6); }
+.scene-title { max-width: 14em; font-size: clamp(2.1rem, 5.8vw, 4.7rem); font-weight: 200; line-height: 1.14; letter-spacing: 0.5px; color: var(--blanco); text-shadow: 0 2px 26px rgba(0,0,0,0.55); }
+.scene-title .w { display: inline-block; margin: 0 0.12em; opacity: 0; will-change: transform, opacity, filter; }
+.intro-content, .intro-bottom { will-change: transform, opacity; }
+.intro-mark { position: absolute; left: 50%; top: 110%; width: 64px; height: 64px; margin: -32px 0 0 -32px; opacity: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 16px rgba(255,150,80,0.95)) drop-shadow(0 2px 8px rgba(0,0,0,0.5)); will-change: transform, opacity; }
+@media (max-width: 768px) {
+    .intro-wrap.is-immersive { height: calc(100svh * 4.2); }
+    .scene-kicker { font-size: 0.66rem; letter-spacing: 3.5px; }
+    .intro-mark { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+}
+/* ---------- FIN PLANO ---------- */
+
 /* ---------- NOSOTROS (inicio) ---------- */
 .about { padding: 7rem 5%; background: var(--fondo); }
 .about-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start; }
