@@ -61,10 +61,10 @@
 }
     </script>
     <!-- /SEO -->
-    <link rel="stylesheet" href="css/styles.css?v=40">
+    <link rel="stylesheet" href="css/styles.css?v=42">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
-    <script src="js/main.js?v=40" defer></script>
+    <script src="js/main.js?v=42" defer></script>
 </head>
 <body class="home">
     <header class="navbar">
@@ -88,18 +88,27 @@
     </header>
 
             <main>
-        <!-- PLANO INMERSIVO: 4 fotos de Casa Sur 77 que avanzan con el scroll.
-             Los cuadros están en assets/images/seq/h (computadora) y assets/images/seq/v (celular): f-001.webp ... f-088.webp -->
+        <!-- PLANO INMERSIVO: 4 fotos que avanzan con el scroll. Para cambiar una foto, cambia su "src".
+             data-tiempo = cuándo se mueve la cámara (0 a 1) · data-zoom = acercamiento · data-altura = qué parte de la foto mira
+             data-entra = cuándo aparece · data-direccion = desde dónde (derecha, sube, baja) -->
         <div class="intro-wrap" id="inicio">
-        <section class="intro" aria-label="Portada: Casa Sur 77, obra en curso" data-frames="88" data-fronts="0.22:0.38:derecha;0.50:0.64:sube;0.76:0.90:baja" data-seq-h="assets/images/seq/h/f-{n}.webp" data-seq-v="assets/images/seq/v/f-{n}.webp">
+        <section class="intro" aria-label="Portada: Casa Sur 77, obra en curso">
             <h1 class="visually-hidden">Adarve Arquitectura, despacho de arquitectura en la Ciudad de México</h1>
             <div class="intro-slides">
-                <picture>
-                    <source media="(max-aspect-ratio: 1/1)" srcset="assets/images/seq/v/f-001.webp">
-                    <img class="intro-poster" src="assets/images/seq/h/f-001.webp" alt="Vano interior de la Casa Sur 77 con barandal metálico de trazo geométrico y luz natural" fetchpriority="high">
-                </picture>
-                <canvas class="intro-canvas" aria-hidden="true"></canvas>
+                <div class="capa" data-tiempo="0,0.34" data-zoom="1,1.12" data-altura="0.66,0.42">
+                    <div class="capa-caja"><img src="assets/images/sur77-detalle-2.jpg" alt="Vano interior de la Casa Sur 77 con barandal metálico de trazo geométrico y luz natural" decoding="async" fetchpriority="high"></div>
+                </div>
+                <div class="capa" data-tiempo="0.2,0.62" data-zoom="1,1.14" data-altura="0.7,0.48" data-entra="0.22,0.38" data-direccion="derecha">
+                    <div class="capa-caja"><img src="assets/images/principal-2.jpg" alt="Escalera metálica junto a celosía de barro rojo" decoding="async"></div>
+                </div>
+                <div class="capa" data-tiempo="0.46,0.86" data-zoom="1,1.14" data-altura="0.62,0.42" data-entra="0.5,0.64" data-direccion="sube">
+                    <div class="capa-caja"><img src="assets/images/principal-1.jpg" alt="Cocina de madera con luz cálida y cubierta clara" decoding="async"></div>
+                </div>
+                <div class="capa" data-tiempo="0.7,1" data-zoom="1,1.12" data-altura="0.66,0.46" data-entra="0.76,0.9" data-direccion="baja">
+                    <div class="capa-caja"><img src="assets/images/principal-3.jpg" alt="Obra en proceso con viga de acero y estructura al descubierto" decoding="async"></div>
+                </div>
             </div>
+            <div class="intro-frente" aria-hidden="true"></div>
             <div class="intro-shade"></div>
             <div class="intro-dim"></div>
             <img class="intro-mark" src="assets/images/favicon-192.png" alt="" aria-hidden="true" width="64" height="64">
