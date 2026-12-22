@@ -56,150 +56,134 @@ if (/^https?:$/.test(location.protocol) && /\.html$/.test(location.pathname)) {
         window.addEventListener('scroll', onScroll, { passive: true });
     }
 
-    // ---- Plano inmersivo del inicio: secuencia de imágenes en un lienzo, controlada por el scroll ----
+    // ---- Plano inmersivo del inicio: 4 fotos que se mueven y se revelan con el scroll ----
+    // Solo usa transform y opacity (los resuelve el chip gráfico), por eso corre fluido en celular.
     (() => {
         const wrap = document.querySelector('.intro-wrap');
         const intro = wrap && wrap.querySelector('.intro');
         if (!intro) return;
-        const poster = intro.querySelector('.intro-poster'), canvas = intro.querySelector('.intro-canvas');
-        const count = parseInt(intro.dataset.frames, 10) || 0;
-        const vertical = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-        const pattern = (vertical && intro.dataset.seqV) || intro.dataset.seqH;
-        const url = (i) => pattern.replace('{n}', String(i + 1).padStart(3, '0'));
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const ahorro = navigator.connection && navigator.connection.saveData;
+        const capas = Array.from(intro.querySelectorAll('.capa'));
+        if (!capas.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // portada fija
 
-        // Sin efecto (reducir movimiento / ahorro de datos / sin lienzo): portada fija con la foto del resultado
-        if (reduced || ahorro || !canvas || !canvas.getContext || !count || !pattern) {
-            if (poster && count && pattern) {
-                const fija = new Image(); fija.onload = () => { poster.removeAttribute('srcset'); poster.src = fija.src; };
-                fija.src = url(count - 1);
-                const pic = poster.parentElement; if (pic && pic.tagName === 'PICTURE') pic.querySelectorAll('source').forEach((s) => s.remove());
-            }
-            return;
-        }
-
-        const ctx = canvas.getContext('2d');
-        const frames = new Array(count).fill(null);
-        const pedidos = new Set();
-        let cur = 0, target = 0, pintado = -1;
-
-        // ---- Carga: primero el cuadro 1, luego cada 8, 4, 2 y el resto (así se puede avanzar rápido desde el inicio)
-        const pedir = (i) => new Promise((resolve) => {
-            if (frames[i] || pedidos.has(i)) return resolve();
-            pedidos.add(i);
-            const img = new Image(); img.decoding = 'async';
-            img.onload = () => { frames[i] = img; if (Math.round(cur) === i || pintado === -1) dibujar(true); resolve(); };
-            img.onerror = () => resolve();
-            img.src = url(i);
+        const nums = (t) => (t || '').split(',').map(Number);
+        const fotos = capas.map((el, i) => {
+            const [a, b] = nums(el.dataset.tiempo), [z0, z1] = nums(el.dataset.zoom), [y0, y1] = nums(el.dataset.altura);
+            const [ta, tb] = nums(el.dataset.entra);
+            return { el, caja: el.querySelector('.capa-caja'), img: el.querySelector('img'), i, a, b, z0, z1, y0, y1, ta, tb, dir: el.dataset.direccion };
         });
-        const orden = []; const visto = new Set();
-        [8, 4, 2, 1].forEach((paso) => { for (let i = 0; i < count; i += paso) if (!visto.has(i)) { visto.add(i); orden.push(i); } });
-        const cargar = async () => {
-            await pedir(0);
-            let k = 1; const trabajador = async () => { while (k < orden.length) { const i = orden[k++]; await pedir(i); } };
-            await Promise.all([trabajador(), trabajador(), trabajador(), trabajador()]);
-        };
-        (window.requestIdleCallback ? window.requestIdleCallback : (f) => setTimeout(f, 200))(cargar);
+        const frente = intro.querySelector('.intro-frente'), marca = intro.querySelector('.intro-mark');
+        const dim = intro.querySelector('.intro-dim'), logo = intro.querySelector('.intro-content'), bottom = intro.querySelector('.intro-bottom');
 
-        // ---- Dibujo (la foto cubre toda la pantalla, sin deformarse)
-        const ajustarLienzo = () => {
-            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-            const w = Math.round(Math.min(intro.clientWidth * dpr, 1700)), h = Math.round(w * intro.clientHeight / Math.max(1, intro.clientWidth));
-            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; pintado = -1; }
-        };
-        const cercano = (i) => { for (let d = 0; d < count; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; } return null; };
-        const dibujar = (forzar) => {
-            const i = Math.max(0, Math.min(count - 1, Math.round(cur)));
-            const img = cercano(i); if (!img) return;
-            if (!forzar && pintado === i) return;
-            pintado = i;
-            const cw = canvas.width, ch = canvas.height, k = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
-            const dw = img.naturalWidth * k, dh = img.naturalHeight * k;
-            ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-            canvas.classList.add('is-on');
-        };
-
-        // ---- Textos: cada palabra aparece y se disuelve en su tramo del recorrido
         const clamp = (v) => Math.min(1, Math.max(0, v));
         const seg = (p, a, b) => clamp((p - a) / (b - a));
         const ease = (t) => t * t * (3 - 2 * t);
+        const previo = new WeakMap();
+        const estilo = (el, prop, val) => { let m = previo.get(el); if (!m) { m = {}; previo.set(el, m); } if (m[prop] !== val) { m[prop] = val; el.style[prop] = val; } };
+        const t3 = (x, y) => 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+
         const escenas = Array.from(intro.querySelectorAll('.intro-scene')).map((el) => {
             const title = el.querySelector('.scene-title'), words = [];
             const parts = title.textContent.trim().split(/\s+/); title.textContent = '';
             parts.forEach((w, i) => { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = w; title.appendChild(sp); words.push(sp); if (i < parts.length - 1) title.appendChild(document.createTextNode(' ')); });
             return { el, kicker: el.querySelector('.scene-kicker'), words, a: parseFloat(el.dataset.in), b: parseFloat(el.dataset.out) };
         });
-        const dim = intro.querySelector('.intro-dim'), logo = intro.querySelector('.intro-content'), bottom = intro.querySelector('.intro-bottom');
-        const marca = intro.querySelector('.intro-mark');
-        const frentes = (intro.dataset.fronts || '').split(';').filter(Boolean).map((f) => { const [a, b, dir] = f.split(':'); return { a: parseFloat(a), b: parseFloat(b), dir }; });
-        // Pasa una posición del cuadro (0 a 1) a píxeles de la pantalla, igual que el lienzo (la foto cubre todo)
-        const aPantalla = (u, v) => {
-            const ref = frames[0] || { naturalWidth: vertical ? 720 : 1280, naturalHeight: vertical ? 1280 : 720 };
-            const cw = intro.clientWidth, ch = intro.clientHeight, k = Math.max(cw / ref.naturalWidth, ch / ref.naturalHeight);
-            const dw = ref.naturalWidth * k, dh = ref.naturalHeight * k;
-            return [(cw - dw) / 2 + u * dw, (ch - dh) / 2 + v * dh];
+
+        let W = 0, H = 0, total = 1;
+        // Cada foto se agranda lo justo para cubrir la pantalla, sin deformarse
+        const medir = () => {
+            W = intro.clientWidth; H = intro.clientHeight; total = Math.max(1, wrap.offsetHeight - window.innerHeight);
+            fotos.forEach((f) => {
+                const r = f.img.naturalWidth ? f.img.naturalWidth / f.img.naturalHeight : 0.75;
+                f.w = Math.max(W, H * r); f.h = f.w / r;
+                f.img.style.width = f.w.toFixed(0) + 'px'; f.img.style.height = f.h.toFixed(0) + 'px';
+            });
         };
 
-        const coreografia = (p) => {
-            const l = ease(seg(p, 0.03, 0.12)), fin = ease(seg(p, 0.92, 0.985));              // el logo sale al empezar y vuelve al final
-            const yFin = 0.3 * window.innerHeight + 36 * (1 - fin);
-            logo.style.opacity = Math.max(1 - l, fin * 0.95).toFixed(3);
-            logo.style.transform = fin > 0 ? 'translateY(' + yFin.toFixed(1) + 'px) scale(0.6)' : 'translateY(' + (-28 * l).toFixed(1) + 'px)';
-            logo.style.filter = fin > 0 ? (fin < 1 ? 'blur(' + (8 * (1 - fin)).toFixed(1) + 'px)' : '') : (l > 0 ? 'blur(' + (8 * l).toFixed(1) + 'px)' : '');
-            // el isotipo (la "A" naranja) viaja sobre el frente de luz en cada transición
-            if (marca) {
-                let visible = 0, x = 0.5, y = 1.2, giro = 0;
-                frentes.forEach((f) => {
-                    const s = ease(seg(p, f.a, f.b));
-                    if (s <= 0 || s >= 1) return;
-                    visible = Math.max(visible, Math.pow(Math.sin(Math.PI * s), 0.7));
-                    if (f.dir === 'sube') { x = 0.5; y = 1.08 - 1.18 * s; giro = Math.sin(s * 5) * 6; }
-                    else if (f.dir === 'derecha') { x = -0.08 + 1.16 * s; y = 0.5; giro = Math.sin(s * 5) * 6; }
-                    else { x = 0.5; y = -0.08 + 1.16 * s; giro = Math.sin(s * 5) * 6; }
-                });
-                const pt = aPantalla(x, y);
-                marca.style.left = pt[0].toFixed(1) + 'px'; marca.style.top = pt[1].toFixed(1) + 'px';
-                marca.style.opacity = visible.toFixed(3);
-                marca.style.transform = 'rotate(' + giro.toFixed(1) + 'deg) scale(' + (0.75 + 0.45 * visible).toFixed(3) + ')';
+        const pintar = (p) => {
+            let borde = null;
+            const entra = fotos.map((f) => (f.i === 0 ? 1 : ease(seg(p, f.ta, f.tb))));
+            fotos.forEach((f) => {
+                const s = entra[f.i], tapada = entra[f.i + 1] === 1;
+                const visible = s > 0 && !tapada;
+                estilo(f.el, 'visibility', visible ? 'visible' : 'hidden');
+                if (!visible) return;
+                // entrada: la caja se desliza y su contenido se desliza al revés, así la foto queda quieta y se va "revelando"
+                let dx = 0, dy = 0;
+                if (s < 1) {
+                    if (f.dir === 'derecha') dx = (s - 1) * W;
+                    else if (f.dir === 'sube') dy = (1 - s) * H;
+                    else dy = (s - 1) * H;
+                    borde = { dir: f.dir, s };
+                }
+                estilo(f.el, 'transform', t3(dx, dy));
+                estilo(f.caja, 'transform', t3(-dx, -dy));
+                // cámara: acercamiento y recorrido lento
+                const c = ease(seg(p, f.a, f.b)), z = f.z0 + (f.z1 - f.z0) * c, cy = f.y0 + (f.y1 - f.y0) * c;
+                const w = f.w * z, h = f.h * z;
+                const x = (W - w) / 2, y = Math.min(0, Math.max(H - h, H / 2 - cy * h));
+                estilo(f.img, 'transform', t3(x, y) + ' scale(' + z.toFixed(4) + ')');
+            });
+
+            // Franja de luz en el borde de la foto que entra, con la "A" del logo montada encima
+            let op = 0, fx = W / 2, fy = H * 1.3, horizontal = false;
+            if (borde) {
+                op = Math.pow(Math.sin(Math.PI * borde.s), 0.6); horizontal = borde.dir === 'derecha';
+                if (borde.dir === 'derecha') { fx = borde.s * W; fy = H / 2; }
+                else if (borde.dir === 'sube') { fy = (1 - borde.s) * H; }
+                else { fy = borde.s * H; }
             }
-            bottom.style.opacity = (1 - ease(seg(p, 0.02, 0.1))).toFixed(3);
-            dim.style.opacity = (0.42 - 0.06 * ease(seg(p, 0.04, 0.16)) + 0.12 * ease(seg(p, 0.78, 0.86)) - 0.04 * ease(seg(p, 0.92, 1))).toFixed(3);
+            if (frente) {
+                frente.classList.toggle('es-vertical', horizontal);
+                estilo(frente, 'opacity', op.toFixed(3));
+                estilo(frente, 'transform', t3(horizontal ? fx : 0, horizontal ? 0 : fy));
+            }
+            if (marca) {
+                estilo(marca, 'opacity', op.toFixed(3));
+                estilo(marca, 'transform', t3(fx, fy) + ' scale(' + (0.75 + 0.45 * op).toFixed(3) + ')');
+            }
+
+            // Logo: sale al empezar y vuelve como firma al final
+            const l = ease(seg(p, 0.03, 0.12)), fin = ease(seg(p, 0.92, 0.985));
+            estilo(logo, 'opacity', Math.max(1 - l, fin * 0.95).toFixed(3));
+            estilo(logo, 'transform', fin > 0 ? 'translate3d(0,' + (0.3 * H + 36 * (1 - fin)).toFixed(1) + 'px,0) scale(0.6)' : 'translate3d(0,' + (-28 * l).toFixed(1) + 'px,0)');
+            estilo(bottom, 'opacity', (1 - ease(seg(p, 0.02, 0.1))).toFixed(3));
+            estilo(dim, 'opacity', (0.42 - 0.06 * ease(seg(p, 0.04, 0.16)) + 0.12 * ease(seg(p, 0.78, 0.86)) - 0.04 * ease(seg(p, 0.92, 1))).toFixed(3));
+
+            // Textos
             escenas.forEach((e) => {
-                const dur = e.b - e.a, out = ease(seg(p, e.b - dur * 0.22, e.b));
-                e.el.style.opacity = (p >= e.a - 0.01 && p <= e.b + 0.01 ? 1 - out : 0).toFixed(3);
-                e.el.style.filter = out > 0 ? 'blur(' + (6 * out).toFixed(1) + 'px)' : '';
+                const dur = e.b - e.a, activa = p >= e.a - 0.01 && p <= e.b + 0.01;
+                estilo(e.el, 'visibility', activa ? 'visible' : 'hidden');
+                if (!activa) return;
+                estilo(e.el, 'opacity', (1 - ease(seg(p, e.b - dur * 0.22, e.b))).toFixed(3));
                 const k = ease(seg(p, e.a, e.a + dur * 0.12));
-                e.kicker.style.opacity = k.toFixed(3);
-                e.kicker.style.transform = 'translateY(' + (14 * (1 - k)).toFixed(1) + 'px)';
+                estilo(e.kicker, 'opacity', k.toFixed(3));
                 e.words.forEach((w, i) => {
                     const s0 = e.a + dur * (0.07 + i * 0.045), t = ease(seg(p, s0, s0 + dur * 0.16));
-                    w.style.opacity = t.toFixed(3);
-                    w.style.transform = 'translateY(' + (22 * (1 - t)).toFixed(1) + 'px)';
-                    w.style.filter = t < 1 ? 'blur(' + (12 * (1 - t)).toFixed(1) + 'px)' : '';
+                    estilo(w, 'opacity', t.toFixed(3));
+                    estilo(w, 'transform', 'translate3d(0,' + (22 * (1 - t)).toFixed(1) + 'px,0)');
                 });
             });
         };
 
-        // ---- Scroll → cuadro (con una pequeña inercia para que se sienta suave)
-        wrap.classList.add('is-immersive');
-        ajustarLienzo();
-        const leerScroll = () => {
-            const total = wrap.offsetHeight - window.innerHeight;
-            const p = total > 0 ? clamp(-wrap.getBoundingClientRect().top / total) : 0;
-            target = p * (count - 1);
-        };
-        let corriendo = false;
+        let actual = 0, meta = 0, corriendo = false;
+        const leer = () => { meta = clamp(-wrap.getBoundingClientRect().top / total); };
         const paso = () => {
-            cur += (target - cur) * 0.16;
-            if (Math.abs(target - cur) < 0.01) cur = target;
-            dibujar(false); coreografia(cur / (count - 1));
-            if (cur !== target) requestAnimationFrame(paso); else corriendo = false;
+            actual += (meta - actual) * 0.3;                            // inercia corta: responde casi al instante
+            if (Math.abs(meta - actual) < 0.001) actual = meta;
+            pintar(actual);
+            if (actual !== meta) requestAnimationFrame(paso); else corriendo = false;
         };
-        const onScroll = () => { leerScroll(); if (!corriendo) { corriendo = true; requestAnimationFrame(paso); } };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', () => { ajustarLienzo(); onScroll(); });
-        leerScroll(); cur = target; dibujar(true); coreografia(cur / (count - 1));
+        const alMover = () => { leer(); if (!corriendo) { corriendo = true; requestAnimationFrame(paso); } };
+        const reiniciar = () => { medir(); leer(); actual = meta; pintar(actual); };
+
+        wrap.classList.add('is-immersive');
+        reiniciar();
+        window.addEventListener('scroll', alMover, { passive: true });
+        window.addEventListener('resize', reiniciar);
+        fotos.forEach((f) => {
+            const lista = () => { reiniciar(); if (f.img.decode) f.img.decode().catch(() => {}); };   // decodifica antes de que se necesite
+            if (f.img.complete && f.img.naturalWidth) lista(); else f.img.addEventListener('load', lista, { once: true });
+        });
     })();
     // ---- FIN plano inmersivo ----
 
