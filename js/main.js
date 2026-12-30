@@ -63,7 +63,10 @@ if (/^https?:$/.test(location.protocol) && /\.html$/.test(location.pathname)) {
         const intro = wrap && wrap.querySelector('.intro');
         if (!intro) return;
         const capas = Array.from(intro.querySelectorAll('.capa'));
-        if (!capas.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // portada fija
+        // true  = en computadoras/celulares con "reducir movimiento" activado en el sistema, la portada queda fija (recomendación de accesibilidad)
+        // false = el efecto se ve siempre. Se dejó en false porque en muchas laptops esa opción viene activada sin que el usuario lo sepa.
+        const RESPETAR_MOVIMIENTO_REDUCIDO = false;
+        if (!capas.length || (RESPETAR_MOVIMIENTO_REDUCIDO && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
 
         const nums = (t) => (t || '').split(',').map(Number);
         const fotos = capas.map((el, i) => {
